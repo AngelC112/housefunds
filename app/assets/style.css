@@ -327,18 +327,32 @@ input[type="color"] {
     border-color: #fecaca;
 }
 
-/* Riga spesa: assicura layout flex con spazio per i bottoni */
+/* Riga spesa: le righe stanno in un contenitore con divide-y, quindi senza bordo proprio */
 .spesa-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    margin-bottom: 8px;
+    gap: 8px;
+    padding: 12px 16px;
     background: #ffffff;
 }
-.spesa-row .flex-1 { flex: 1; min-width: 0; }
+.spesa-row-attiva { cursor: pointer; }
+.spesa-row-attiva:hover { background: #f9fafb; }
+.spesa-testo { flex: 1; min-width: 0; }
+.spesa-riga1 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.spesa-titolo {
+    min-width: 0; color: #1f2937; text-align: left;
+    overflow-wrap: anywhere; background: none; border: 0; padding: 0; font: inherit; font-weight: 500;
+}
+.spesa-apri { cursor: pointer; }
+.spesa-importo { flex-shrink: 0; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spesa-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 2px; font-size: 12px; color: #6b7280; }
+.spesa-pallino { width: 8px; height: 8px; border-radius: 9999px; flex-shrink: 0; }
+/* Con mouse: i pulsanti compaiono al passaggio o con la tastiera */
+@media (hover: hover) and (min-width: 640px) {
+    .spesa-azioni { opacity: 0; transition: opacity .15s; }
+    .spesa-row:hover .spesa-azioni,
+    .spesa-row:focus-within .spesa-azioni { opacity: 1; }
+}
 /* ── Barra totali sotto lista spese ──────────────────────── */
 .totali-bar {
     display: grid;

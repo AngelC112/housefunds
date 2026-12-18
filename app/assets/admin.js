@@ -45,7 +45,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Carica sempre (sia admin che membro)
   await caricaListaCase();
 
-  // Le altre sezioni si caricano on-demand via mostraTab
+  // Le altre sezioni si caricano on-demand via mostraTab.
+  // admin.html#pivot apre direttamente quella scheda (link "Nuova pivot" dall'app).
+  const tabRichiesta = window.location.hash.slice(1);
+  if (/^[a-z]+$/.test(tabRichiesta) && document.getElementById(`nav-${tabRichiesta}`)) mostraTab(tabRichiesta);
 });
 
 // ============================================================
