@@ -1,6 +1,6 @@
 # Builds the Docker image and publishes it to GitHub Container Registry:
 #   ghcr.io/<owner>/housefunds:latest   (every push to main)
-#   ghcr.io/<owner>/housefunds:1.2.3    (tags v1.2.3)
+#   ghcr.io/<owner>/housefunds:1.2.3    (tags v1.2.3, also started by tag.yml)
 name: Docker image
 
 on:
