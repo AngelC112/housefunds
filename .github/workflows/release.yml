@@ -1,16 +1,20 @@
 # On a version tag (v1.2.3) builds the zip for shared hosting (no Docker):
 # the app folder with the Composer dependencies, ready to upload via FTP.
+# Started by a tag push, or by tag.yml (workflow_dispatch on the tag).
 name: Release zip
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   zip:
+    # A manual start on a branch would publish a release named after the branch
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,5 +44,6 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
           files: dist/housefunds-${{ github.ref_name }}.zip
           generate_release_notes: true

@@ -1,0 +1,38 @@
+# After every push to main: reads VERSION and, if the tag vX.Y.Z does not
+# exist yet, creates it on that commit and starts the Docker image and the
+# release zip for it. A tag pushed with GITHUB_TOKEN does not trigger other
+# workflows by itself, so both are started explicitly (workflow_dispatch).
+name: Version tag
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # push the tag
+  actions: write    # start docker.yml and release.yml
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create the tag from VERSION
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION must be X.Y.Z, found '$version'"
+            exit 1
+          fi
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag already exists: nothing to do"
+            exit 0
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          gh workflow run docker.yml --ref "$tag"
+          gh workflow run release.yml --ref "$tag"
