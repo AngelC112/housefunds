@@ -262,19 +262,10 @@ input[type="color"] {
     white-space: nowrap;
 }
 
-/* ── Mobile: barra paginazione sticky in basso ──────────── */
+/* ── Mobile: paginazione in fondo alla lista (non fissa: la coprirebbe la barra di navigazione) */
 @media (max-width: 768px) {
     .paginazione-bar {
-        position: sticky;
-        bottom: 0;
-        z-index: 30;
-        margin-top: 0;
         padding: 8px;
-        background: rgba(255, 255, 255, 0.98);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border-top: 1px solid #e5e7eb;
-        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
     }
     .pag-btn {
         min-width: 40px;
@@ -289,9 +280,36 @@ input[type="color"] {
     }
 }
 
-/* Spazio extra in fondo alla lista per non finire sotto la barra sticky */
-@media (max-width: 768px) {
-    #listaSpese { padding-bottom: 80px; }
+/* ── Pulsante "Vai in fondo" / "Torna su" della lista spese ─ */
+.btn-scroll {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: #4f46e5;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(17, 24, 39, 0.2);
+    transition: background-color .15s, opacity .15s;
+}
+.btn-scroll:hover { background: #4338ca; }
+.btn-scroll[hidden] { display: none; }
+/* Telefono e tablet: fluttuante sopra la barra di navigazione */
+@media (max-width: 1023px) {
+    .btn-scroll {
+        position: fixed;
+        right: 16px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        z-index: 25;
+    }
+}
+/* Desktop: colonna a destra della lista, resta visibile scorrendo */
+@media (min-width: 1024px) {
+    .spese-con-scroll { display: flex; gap: 12px; align-items: stretch; }
+    .spese-con-scroll > #listaSpese { flex: 1; min-width: 0; }
+    .colonna-scroll { flex: none; width: 44px; }
+    .btn-scroll { position: sticky; top: 72px; }
 }
 /* ── Bottoni azioni spese (Modifica / Elimina) ───────────── */
 .btn-modifica-spesa,

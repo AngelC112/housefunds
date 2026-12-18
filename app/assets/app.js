@@ -578,6 +578,7 @@ const caricaSpese = debounce(async function(pagina = 1) {
       el.innerHTML = '<div class="text-gray-500 text-sm py-8 text-center">Nessuna spesa trovata</div>';
       document.getElementById('paginazione').innerHTML = '';
       aggiornaTotali(dati.totali, dati.paginazione.totale);
+      aggiornaBtnScrollSpese();
       return;
     }
     el.innerHTML = dati.spese.map(s => rigaSpesaCompleta(s)).join('');
@@ -588,7 +589,32 @@ const caricaSpese = debounce(async function(pagina = 1) {
     el.innerHTML = `<div class="text-red-600 text-sm p-4">Errore: ${esc(e.message)} — <button onclick="caricaSpese()" class="underline">Riprova</button></div>`;
     console.error(e);
   }
+  aggiornaBtnScrollSpese();
 }, 300);
+
+// ── Pulsante "Vai in fondo" / "Torna su" (lista spese) ───────
+// In cima alla pagina porta in fondo; appena si scende, riporta su.
+const FRECCIA_GIU = 'M19 14l-7 7m0 0l-7-7m7 7V3';
+const FRECCIA_SU  = 'M5 10l7-7m0 0l7 7m-7-7v18';
+function aggiornaBtnScrollSpese() {
+  const btn = document.getElementById('btnScrollSpese');
+  if (!btn) return;
+  btn.hidden = document.documentElement.scrollHeight <= window.innerHeight + 4;
+  const stato = window.scrollY <= 4 ? 'giu' : 'su';
+  if (btn.dataset.stato === stato) return;
+  btn.dataset.stato = stato;
+  const etichetta = stato === 'giu' ? 'Vai in fondo' : 'Torna su';
+  btn.setAttribute('aria-label', etichetta);
+  btn.setAttribute('title', etichetta);
+  document.getElementById('iconaScrollSpese').setAttribute('d', stato === 'giu' ? FRECCIA_GIU : FRECCIA_SU);
+}
+function scorriSpese() {
+  const btn = document.getElementById('btnScrollSpese');
+  const comportamento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  window.scrollTo({ top: btn.dataset.stato === 'giu' ? document.documentElement.scrollHeight : 0, behavior: comportamento });
+}
+window.addEventListener('scroll', aggiornaBtnScrollSpese, { passive: true });
+window.addEventListener('resize', aggiornaBtnScrollSpese);
 
 function rigaSpesaCompleta(s) {
   const tipo   = s.categoria_tipo === 'accredito';
