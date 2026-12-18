@@ -40,8 +40,19 @@
     .chip-privata { background: #f3f4f6; color: #6b7280; }
     ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background:#e5e7eb; border-radius:2px; }
     @media(max-width:640px) { .table-scroll { overflow-x: auto; } }
+    /* Desktop: la barra in basso diventa una barra laterale */
+    @media (min-width:1024px) {
+      #navPrincipale { top: 3.5rem; right: auto; width: 13rem; border-top: 0; border-right: 1px solid #e5e7eb; }
+      #navPrincipale > div { flex-direction: column; gap: 2px; max-width: none; padding: .75rem; }
+      #navPrincipale .nav-item { flex: none; flex-direction: row; gap: .75rem; padding: .625rem .75rem; border-radius: .5rem; color: #4b5563; }
+      #navPrincipale .nav-item:hover { background: #f3f4f6; }
+      #navPrincipale .nav-item.active { background: #eef2ff; color: #4f46e5; }
+      #navPrincipale .nav-item > span.text-xs { font-size: .875rem; margin-top: 0; }
+      #navPrincipale .nav-dot { display: none !important; }
+      #contenuto { margin-left: calc(13rem + max(0px, (100% - 13rem - 64rem) / 2)); margin-right: auto; padding: 1.5rem 2rem 2rem; }
+    }
   </style>
-  <link rel="stylesheet" href="assets/style.css?v=2">
+  <link rel="stylesheet" href="assets/style.css?v=3">
   <!-- Shared accessibility rules: keyboard focus, reduced motion, modal dialogs -->
   <link rel="stylesheet" href="assets/a11y.css?v=1">
   <script src="assets/a11y.js?v=1" defer></script>
@@ -53,7 +64,7 @@
      TOP BAR
      ============================================================ -->
 <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
-  <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+  <div class="max-w-5xl lg:max-w-none mx-auto px-4 h-14 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
@@ -64,20 +75,22 @@
 	  
 	  <select id="switchCasa"
 		onchange="cambiaCasa(this.value)"
-		class="border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white max-w-[160px]">
+		class="border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white max-w-[120px] sm:max-w-[160px]">
 	  </select>
 
 	  <span class="text-xs text-gray-500 hidden sm:block" id="utenteNome"></span>
 
 	  <a id="linkAdmin"
-		href="admin.html"
-		class="text-xs text-indigo-600 hover:text-indigo-800 font-medium px-2 py-1 rounded transition-colors">
-		⚙ Admin
+		href="admin.html" aria-label="Admin"
+		class="flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-medium p-2 sm:px-2 sm:py-1 rounded transition-colors">
+		<svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+		<span class="hidden sm:inline">Admin</span>
 	  </a>
 
-	  <button onclick="logout()"
-		class="text-xs text-gray-500 hover:text-red-500 transition-colors px-2 py-1 rounded">
-		Esci
+	  <button onclick="logout()" aria-label="Esci"
+		class="flex items-center gap-1 text-xs text-gray-500 hover:text-red-500 transition-colors p-2 sm:px-2 sm:py-1 rounded">
+		<svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+		<span class="hidden sm:inline">Esci</span>
 	  </button>
 
 	</div>
@@ -87,21 +100,15 @@
 <!-- ============================================================
      CONTENUTO PRINCIPALE
      ============================================================ -->
-<main class="max-w-5xl mx-auto px-4 pb-24 pt-4">
-	<div class="mb-4">
-	  <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3 flex items-center justify-between">
-		
-		<div>
-		  <p class="text-xs text-indigo-500 uppercase font-semibold">Casa attiva</p>
-		  <p class="text-sm font-semibold text-indigo-900" id="nomeCasaAttiva">—</p>
-		</div>
-
-		<div id="badgeRuoloCasa"
-		  class="text-xs font-semibold px-2 py-1 rounded-full bg-white border border-indigo-200 text-indigo-700">
-		  membro
-		</div>
-
-	  </div>
+<main id="contenuto" class="max-w-5xl mx-auto px-4 pb-24 pt-4">
+	<div class="mb-4 flex items-center gap-2 text-sm min-w-0">
+	  <svg class="w-4 h-4 text-gray-400 shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+	  <span class="sr-only">Casa attiva</span>
+	  <span class="font-semibold text-gray-800 truncate" id="nomeCasaAttiva">—</span>
+	  <span id="badgeRuoloCasa"
+		class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">
+		membro
+	  </span>
 	</div>
   <!-- ── DASHBOARD ─────────────────────────────────────── -->
   <section id="tab-dashboard" class="tab-panel active slide-up">
@@ -122,18 +129,18 @@
 
     <!-- KPI cards -->
     <div class="grid grid-cols-3 gap-3 mb-6" id="kpiCards">
-      <div class="bg-white rounded-xl p-4 border border-gray-100">
+      <div class="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 min-w-0">
         <p class="text-xs text-gray-500 mb-1">Uscite</p>
-        <p class="font-bold text-red-600 text-lg" id="kpiUscite">—</p>
+        <p class="font-bold text-red-600 text-base sm:text-lg" id="kpiUscite">—</p>
         <p class="text-[11px] text-gray-400 hidden" id="kpiUsciteEventi"></p>
       </div>
-      <div class="bg-white rounded-xl p-4 border border-gray-100">
+      <div class="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 min-w-0">
         <p class="text-xs text-gray-500 mb-1">Entrate</p>
-        <p class="font-bold text-green-600 text-lg" id="kpiEntrate">—</p>
+        <p class="font-bold text-green-600 text-base sm:text-lg" id="kpiEntrate">—</p>
       </div>
-      <div class="bg-white rounded-xl p-4 border border-gray-100">
+      <div class="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 min-w-0">
         <p class="text-xs text-gray-500 mb-1">Saldo</p>
-        <p class="font-bold text-lg" id="kpiSaldo">—</p>
+        <p class="font-bold text-base sm:text-lg" id="kpiSaldo">—</p>
       </div>
     </div>
 
@@ -151,12 +158,12 @@
     </div>
 
     <!-- Ultime spese -->
-    <div class="bg-white rounded-xl border border-gray-100">
+    <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
       <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
         <h3 class="text-sm font-semibold text-gray-700">Ultime spese</h3>
         <button onclick="mostraTab('spese')" class="text-xs text-indigo-600 font-medium">Vedi tutte →</button>
       </div>
-      <div id="listaUltimeSpese" class="divide-y divide-gray-50"></div>
+      <div id="listaUltimeSpese" class="divide-y divide-gray-100"></div>
     </div>
   </section>
 
@@ -166,7 +173,7 @@
     <!-- Toolbar -->
     <div class="flex gap-2 mb-4">
       <input type="text" id="cercaSpesa" placeholder="Cerca descrizione…"
-        class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white flex-1"
+        class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white flex-1 min-w-0"
         oninput="debounce(caricaSpese, 400)()">
       <button onclick="apriModalSpesa()" class="bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-1 whitespace-nowrap">
         <span class="text-lg leading-none">+</span> Nuova
@@ -223,7 +230,7 @@
         <span class="sort-dir-text">Decr.</span>
     </button>
 </div>
-    <div id="listaSpese" class="bg-white rounded-xl border border-gray-100 divide-y divide-gray-50"></div>
+    <div id="listaSpese" class="bg-white rounded-xl border border-gray-100 divide-y divide-gray-100 overflow-hidden"></div>
 	
 	<div id="totaliSpese" class="totali-bar hidden">
 		<div class="totale-item">
@@ -354,16 +361,16 @@
 
       <div class="grid grid-cols-3 gap-2">
         <button onclick="esporta('csv')"
-          class="border border-gray-200 rounded-lg py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 flex flex-col items-center gap-1 transition-colors">
-          <span class="text-xl">📄</span> CSV
+          class="border border-gray-200 rounded-lg py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-indigo-200 flex flex-col items-center gap-1 transition-colors">
+          <svg class="w-6 h-6 text-indigo-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg> CSV
         </button>
         <button onclick="esporta('excel')"
-          class="border border-green-200 rounded-lg py-3 text-sm font-medium text-green-700 hover:bg-green-50 flex flex-col items-center gap-1 transition-colors">
-          <span class="text-xl">📊</span> Excel
+          class="border border-gray-200 rounded-lg py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-indigo-200 flex flex-col items-center gap-1 transition-colors">
+          <svg class="w-6 h-6 text-indigo-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg> Excel
         </button>
         <button onclick="esporta('pdf')"
-          class="border border-red-200 rounded-lg py-3 text-sm font-medium text-red-700 hover:bg-red-50 flex flex-col items-center gap-1 transition-colors">
-          <span class="text-xl">📋</span> PDF
+          class="border border-gray-200 rounded-lg py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-indigo-200 flex flex-col items-center gap-1 transition-colors">
+          <svg class="w-6 h-6 text-indigo-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg> PDF
         </button>
       </div>
     </div>
@@ -403,7 +410,7 @@
 <!-- ============================================================
      BOTTOM NAV
      ============================================================ -->
-<nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-30">
+<nav id="navPrincipale" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-30">
   <div class="max-w-5xl mx-auto px-2 flex">
     <button onclick="mostraTab('dashboard')" class="nav-item active flex-1 flex flex-col items-center py-2 text-gray-400" id="nav-dashboard">
       <svg class="nav-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -510,6 +517,10 @@
         class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition-colors">
         <span id="btnSalvaTesto">Salva spesa</span>
         <div id="btnSalvaSpinner" class="hidden spinner"></div>
+      </button>
+      <button type="button" id="btnEliminaSpesa" onclick="eliminaSpesaDaModal()"
+        class="hidden w-full mt-2 text-sm text-red-600 hover:text-red-700 py-2 font-medium">
+        Elimina
       </button>
     </form>
   </div>
@@ -694,6 +705,6 @@
   </div>
 </div>
 <script src="assets/eventi_shared.js?v=4" defer></script>
-<script src="assets/app.js?v=10" defer></script>
+<script src="assets/app.js?v=11" defer></script>
 </body>
 </html>

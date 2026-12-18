@@ -475,7 +475,7 @@ function aggiornaKPI(kpi) {
   }
   const saldoEl = document.getElementById('kpiSaldo');
   saldoEl.textContent = val(Math.abs(kpi.saldo));
-  saldoEl.className   = `font-bold text-lg ${kpi.saldo >= 0 ? 'text-green-600' : 'text-red-600'}`;
+  saldoEl.className   = `font-bold text-base sm:text-lg ${kpi.saldo >= 0 ? 'text-green-600' : 'text-red-600'}`;
 }
 
 function aggiornaGraficoCat(dati) {
@@ -486,11 +486,14 @@ function aggiornaGraficoCat(dati) {
   if (!dati || !dati.length) { noData.style.display = 'block'; return; }
   noData.style.display = 'none';
 
+  // Legenda con la quota di ogni categoria: si legge senza passare sul grafico
+  const valori = dati.map(d => Math.abs(parseFloat(d.totale)) || 0);
+  const totale = valori.reduce((a, b) => a + b, 0) || 1;
   S.graficoTorta = new Chart(ctx, {
     type: 'doughnut',
     data: {
-      labels: dati.map(d => I18N.nomeCategoria(d.nome)),
-      datasets: [{ data: dati.map(d => Math.abs(parseFloat(d.totale))), backgroundColor: dati.map(d => d.colore), borderWidth: 2 }]
+      labels: dati.map((d, i) => `${I18N.nomeCategoria(d.nome)} ${Math.round(valori[i] / totale * 100)}%`),
+      datasets: [{ data: valori, backgroundColor: dati.map(d => d.colore), borderWidth: 2 }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
@@ -523,7 +526,11 @@ function aggiornaGraficoMensile(dati) {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8 } } },
-      scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => formatEuro(v) } } }
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 4 } },
+        // Valori brevi sull'asse (es. 2,5K €) per lasciare spazio alle barre su telefono
+        y: { ticks: { callback: v => I18N.fmtImporto(v, { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }) } }
+      }
     }
   });
 }
@@ -592,40 +599,50 @@ function rigaSpesaCompleta(s) {
     ? (s.utente_id === S.utente.id || isAdmin())
     : false;
 
-  const meta = `${formatData(s.data_spesa)} · ${esc(I18N.nomeCategoria(s.categoria))}${s.sottocategoria ? ' / ' + esc(s.sottocategoria) : ''}`;
+  const categoria = `${esc(I18N.nomeCategoria(s.categoria))}${s.sottocategoria ? ' / ' + esc(s.sottocategoria) : ''}`;
   const eventoHtml = s.evento_nome ? `
   <span class="inline-flex items-center gap-1 text-xs mt-0.5 px-2 py-0.5 rounded-full"
         style="background:${s.evento_colore}22;color:${s.evento_colore}">
     🎯 ${esc(s.evento_nome)} · ${esc(s.evento_categoria)}
   </span>` : '';
 
+  const iconaModifica = '<svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4L18.768 9.232a2.5 2.5 0 00-3.536-3.536L4 16.464V20z"/></svg>';
+  const iconaElimina  = '<svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M15 7V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+
+  // Su telefono si tocca la riga per modificare (Elimina è nella finestra di modifica);
+  // da 640px compaiono i due pulsanti.
   const azioniHtml = isMio ? `
-    <button type="button"
-            class="btn-modifica-spesa p-2 rounded hover:bg-gray-100"
-            data-action="modifica"
-            data-spesa-id="${esc(s.id)}"
-            title="Modifica">✎</button>
-    <button type="button"
-            class="btn-elimina-spesa p-2 rounded hover:bg-red-50 text-red-600"
-            data-action="elimina"
-            data-spesa-id="${esc(s.id)}"
-            title="Elimina">✕</button>` : '';
+    <div class="spesa-azioni hidden sm:flex items-center gap-1">
+      <button type="button"
+              class="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+              data-action="modifica"
+              data-spesa-id="${esc(s.id)}"
+              title="Modifica" aria-label="Modifica">${iconaModifica}</button>
+      <button type="button"
+              class="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50"
+              data-action="elimina"
+              data-spesa-id="${esc(s.id)}"
+              title="Elimina" aria-label="Elimina">${iconaElimina}</button>
+    </div>` : '';
+
+  const titolo = isMio
+    ? `<button type="button" class="spesa-titolo spesa-apri" data-action="modifica" data-spesa-id="${esc(s.id)}">${esc(s.descrizione || '—')}</button>`
+    : `<span class="spesa-titolo">${esc(s.descrizione || '—')}</span>`;
 
   return `
-  <div class="spesa-row p-3 border border-gray-200 rounded-lg mb-2 bg-white">
-    <div style="display:flex;align-items:flex-start;gap:12px;width:100%">
-      <div style="width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;background:${esc(s.categoria_colore || '#999')}">
-        ${esc((s.categoria || '?').charAt(0))}
+  <div class="spesa-row${isMio ? ' spesa-row-attiva' : ''}">
+    <div class="spesa-testo">
+      <div class="spesa-riga1">
+        ${titolo}
+        <span class="spesa-importo ${colore}">${segno}${formatEuro(Math.abs(s.importo))}</span>
       </div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:500;word-break:break-word">${esc(s.descrizione || '—')}</div>
-        <div style="font-size:12px;color:#6b7280;margin-top:2px">${meta}${s.privata ? ' · 🔒' : ''}${s.id_ricorrenza ? ' · 🔁' : ''}</div>${eventoHtml}
-      </div>
-      <div style="flex-shrink:0;display:flex;align-items:center;gap:6px">
-        <span style="font-weight:700;white-space:nowrap" class="${colore}">${segno}${formatEuro(Math.abs(s.importo))}</span>
-        ${azioniHtml}
-      </div>
+      <div class="spesa-meta">
+        <span>${formatData(s.data_spesa)}</span>
+        <span class="spesa-pallino" style="background:${esc(s.categoria_colore || '#999')}" aria-hidden="true"></span>
+        <span>${categoria}${s.privata ? ' · 🔒' : ''}${s.id_ricorrenza ? ' · 🔁' : ''}</span>
+      </div>${eventoHtml}
     </div>
+    ${azioniHtml}
   </div>`;
 }
 
@@ -728,6 +745,8 @@ function apriModalSpesa(spesa = null) {
   }
 
   aggiornaTogglePrivata();
+  // Elimina: solo in modifica (la finestra si apre solo per chi può modificare)
+  document.getElementById('btnEliminaSpesa').classList.toggle('hidden', !spesa);
   document.getElementById('modalSpesa').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 }
@@ -833,15 +852,24 @@ async function modificaSpesa(id) {
 }
 
 async function eliminaSpesa(id) {
-  if (!confirm('Eliminare questa spesa? L\'operazione è irreversibile.')) return;
+  if (!confirm('Eliminare questa spesa? L\'operazione è irreversibile.')) return false;
   try {
     await api(`/api/spese.php?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
     if (typeof caricaSpese === 'function') caricaSpese(S.paginaCorrente || 1);
     if (typeof caricaDashboard === 'function') caricaDashboard();
+    return true;
   } catch(e) {
     console.error('eliminaSpesa:', e);
     alert('Errore: ' + e.message);
+    return false;
   }
+}
+
+async function eliminaSpesaDaModal() {
+  if (!S.spesaEditId || !(await eliminaSpesa(S.spesaEditId))) return;
+  // Le viste aperte sopra (es. popup spese di un evento) si aggiornano come dopo un salvataggio
+  document.getElementById('modalSpesa').dispatchEvent(new Event('spesaSalvata'));
+  chiudiModalSpesa();
 }
 
 // ── Spese ricorrenti ─────────────────────────────────────────
@@ -1105,7 +1133,22 @@ async function caricaListaPivot() {
       sel.innerHTML += `<option value="${p.id}">${p.nome}</option>`;
     });
     if (dati.pivot?.length) eseguiPivot();
+    else document.getElementById('tabellaPivot').innerHTML = statoVuoto('Nessuna pivot configurata', 'Nuova pivot', 'admin.html#pivot');
   } catch(e) {}
+}
+
+/** Messaggio per una lista vuota; agli admin anche il pulsante per crearne una (pagina Admin). */
+function statoVuoto(messaggio, azione, href) {
+  const pulsante = isAdmin()
+    ? `<a href="${href}" class="inline-flex items-center gap-1 mt-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
+         <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+         <span>${azione}</span>
+       </a>`
+    : '';
+  return `<div class="py-10 px-4 text-center">
+    <p class="text-sm text-gray-600">${messaggio}</p>
+    ${pulsante}
+  </div>`;
 }
 
 async function eseguiPivot() {
@@ -1519,7 +1562,9 @@ function bindEventiSpese() {
     const el = document.getElementById(containerId);
     if (!el || el._speseBound) return;
     el.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('button[data-action][data-spesa-id]');
+      let btn = ev.target.closest('button[data-action][data-spesa-id]');
+      // Tocco in un punto qualsiasi della riga = modifica
+      if (!btn) btn = ev.target.closest('.spesa-row-attiva')?.querySelector('.spesa-apri');
       if (!btn) return;
       ev.preventDefault();
       const id     = btn.dataset.spesaId;
@@ -1580,7 +1625,7 @@ async function caricaEventi() {
   try {
     const dati = await api('/api/eventi.php?action=list');
     if (!dati || !dati.length) {
-      lista.innerHTML = `<div class="text-gray-400 text-sm py-8 text-center">Nessun evento creato.</div>`;
+      lista.innerHTML = `<div class="bg-white rounded-xl border border-gray-100">${statoVuoto('Nessun evento creato.', 'Nuovo evento', 'admin.html#eventi')}</div>`;
       return;
     }
 
